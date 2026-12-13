@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -180,252 +176,246 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Nutrition Needs - Smart Farming</title>
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    <link href="../assets/css/add_nutrition.css" rel="stylesheet">
-</head>
-<body>
-    <div class="form-container">
-        <!-- Form Header -->
-        <div class="form-header">
-            <div class="icon">
-                <i class="fas fa-leaf"></i>
+
+<?php
+$pageTitle   = 'Add nutrition set';
+$pageCss     = ['add_nutrition.css'];
+$activeNav   = 'plants';
+$pageContext = 'Add nutrition set';
+$breadcrumb  = ['Crops' => 'plants.php', 'My plants' => 'plants.php'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="form-page form-container">
+            <div class="page-head form-header">
+                <div>
+                    <a href="view_nutrition.php?plantID=<?php echo $plantID; ?>" class="back-link"><i class="fas fa-arrow-left"></i> Nutrition sets</a>
+                    <h1>Add a nutrition set</h1>
+                    <p>Set the soil conditions and fertilizer mix this plant needs at its growth stage.</p>
+                </div>
+                <div class="plant-info context-chip">
+                    <i class="fas fa-seedling"></i> <span><?php echo htmlspecialchars($plantName); ?></span>
+                </div>
             </div>
-            <h1>Add Nutrition Needs</h1>
-            <p>Define optimal soil conditions for your plant</p>
+
+            <div class="message-container"><?php if ($errors): ?>
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div><?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?></div>
+                    </div>
+                <?php endif; ?><?php if (isset($_SESSION['success'])): ?>
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> <div><?php echo $_SESSION['success'] ?></div>
+                    </div>
+                    <?php unset($_SESSION['success']); ?>
+                <?php endif; ?></div>
+
+            <form method="post" action="add_nutrition.php?plantID=<?php echo $plantID; ?>" id="addNutritionForm" class="card card-pad">
+
+                <fieldset class="form-section">
+                    <legend>Start from a saved set <span class="optional">(optional)</span></legend>
+                    <div class="form-group full-width">
+                        <label for="saved-nutrition-set">
+                            <i class="fas fa-floppy-disk"></i> Saved nutrition set
+                        </label>
+                        <select name="savedNutritionSetName" id="saved-nutrition-set" class="dropdown">
+                            <?php if (!empty($nutritionSets)): ?>
+                                <option value="">Select a saved nutrition set</option>
+                                <?php foreach ($nutritionSets as $set): ?>
+                                    <option value="<?php echo htmlspecialchars($set['nutritionID']); ?>">
+                                        <?php echo htmlspecialchars($set['nutritionSetName']); ?> - <?php echo htmlspecialchars($set['plantName']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <option value="">No saved nutrition sets yet</option>
+                            <?php endif; ?>
+                        </select>
+                        <p class="form-hint">Choosing a set fills in the fields below. You can still change them.</p>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>About this set</legend>
+                    <div class="form-group full-width">
+                        <label for="nutritionSetName">
+                            <i class="fas fa-pen"></i> Set name <span class="required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="nutritionSetName"
+                            name="nutritionSetName"
+                            placeholder="e.g. Tomato – early growth"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="soil-type">
+                                <i class="fas fa-layer-group"></i> Soil type <span class="required">*</span>
+                            </label>
+                            <select name="soilType" class="dropdown" id="soil-type" required>
+                                <option value="">Select soil type</option>
+                                <option value="sandyClayLoam">Sandy clay loam</option>
+                                <option value="loam">Loam</option>
+                                <option value="sandyClay">Sandy clay</option>
+                                <option value="siltLoam">Silt loam</option>
+                                <option value="silt">Silt</option>
+                                <option value="clayLoam">Clay loam</option>
+                                <option value="siltyClayLoam">Silty clay loam</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="plant-stage">
+                                <i class="fas fa-tree"></i> Growth stage <span class="required">*</span>
+                            </label>
+                            <select name="growthStage" class="dropdown" id="plant-stage" required>
+                                <option value="">Select growth stage</option>
+                                <option value="vegetative">Vegetative (3-15 Days)</option>
+                                <option value="lateVegetative">Late Vegetative (16-45 Days)</option>
+                                <option value="floweringToFruiting">Flowering to Fruiting (46-55 Days)</option>
+                                <option value="harvesting">Harvesting (56+ Days)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="reference-row">
+                        <div class="reference">
+                            <span class="reference-label"><i class="fas fa-tint"></i> Soil moisture targets</span>
+                            <p id="soil-moisture-display" class="empty-moisture-warning">Please Select a Soil Type</p>
+                        </div>
+                        <div class="reference">
+                            <span class="reference-label"><i class="fas fa-thermometer-half"></i> Soil temperature (°C)</span>
+                            <p class="temp">30° | 31°-34° | 35°</p>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="form-section form-grid">
+                    <legend>Fertilizer</legend>
+                    <p class="form-hint fert-hint">Pick a growth stage first to see the fertilizers for it.</p>
+                    <div id="fertilizerContainer"></div>
+
+                    <button class="add-fert-btn" type="button" onclick="addFertilizer()">
+                        <i class="fas fa-plus"></i> Add fertilizer
+                    </button>
+                </fieldset>
+
+                <fieldset class="form-section">
+                    <legend>Plant and soil targets</legend>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="numberOfPlants">
+                                <i class="fas fa-seedling"></i> Number of plants <span class="required">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                id="numberOfPlants"
+                                name="numberOfPlants"
+                                required
+                                step="any"
+                                placeholder="e.g. 40"
+                                value="<?php echo htmlspecialchars($_POST['numberOfPlants'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="liquidVolume">
+                                <i class="fas fa-water"></i> Liquid volume (mL)
+                            </label>
+                            <input
+                                type="number"
+                                id="liquidVolume"
+                                name="liquidVolume"
+                                step="any"
+                                placeholder="e.g. 500"
+                                value="<?php echo htmlspecialchars($_POST['liquidVolume'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soilN">
+                                <i class="fas fa-leaf"></i> Nitrogen (N)
+                            </label>
+                            <input
+                                type="number"
+                                id="soilN"
+                                name="soilN"
+                                step="any"
+                                placeholder="N value"
+                                value="<?php echo htmlspecialchars($_POST['soilN'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soilP">
+                                <i class="fas fa-seedling"></i> Phosphorus (P)
+                            </label>
+                            <input
+                                type="number"
+                                id="soilP"
+                                name="soilP"
+                                step="any"
+                                placeholder="P value"
+                                value="<?php echo htmlspecialchars($_POST['soilP'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soilK">
+                                <i class="fas fa-tree"></i> Potassium (K)
+                            </label>
+                            <input
+                                type="number"
+                                id="soilK"
+                                name="soilK"
+                                step="any"
+                                placeholder="K value"
+                                value="<?php echo htmlspecialchars($_POST['soilK'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soilEC">
+                                <i class="fas fa-bolt"></i> Electrical conductivity (EC)
+                            </label>
+                            <input
+                                type="number"
+                                id="soilEC"
+                                name="soilEC"
+                                step="any"
+                                placeholder="EC value"
+                                value="<?php echo htmlspecialchars($_POST['soilEC'] ?? ''); ?>"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="soilPH">
+                                <i class="fas fa-flask"></i> Soil pH
+                            </label>
+                            <input
+                                type="number"
+                                id="soilPH"
+                                name="soilPH"
+                                step="any"
+                                placeholder="0.0 – 14.0"
+                                value="<?php echo htmlspecialchars($_POST['soilPH'] ?? ''); ?>"
+                            >
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button type="reset" class="reset-btn">
+                        <i class="fas fa-undo"></i> Clear form
+                    </button>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-check"></i> Save nutrition set
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <!-- Plant Info -->
-        <div class="plant-info">
-            <strong>Plant:</strong> <span><?php echo htmlspecialchars($plantName); ?></span>
-        </div>
-
-        <!-- Messages -->
-        <div class="message-container">
-            <?php if ($errors): ?>
-                <div class="error-message">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?>
-                </div>
-            <?php endif; ?>
-            
-            <?php if (isset($_SESSION['success'])): ?>
-                <div class="success-message">
-                    <i class="fas fa-check-circle"></i> <?php echo $_SESSION['success'] ?>
-                </div>
-                <?php unset($_SESSION['success']); ?>
-            <?php endif; ?>
-        </div>
-
-        <!-- Nutrition Form -->
-        <form method="post" action="add_nutrition.php?plantID=<?php echo $plantID; ?>" id="addNutritionForm">
-            <div class="form-group full-width">
-                <label for="savedNutritionSetName">
-                    <i class="fas fa-floppy-disk"></i> Saved Nutrition Set Name
-                </label>
-                <select name="savedNutritionSetName" id="saved-nutrition-set" class="dropdown">
-                    <?php if (!empty($nutritionSets)): ?>
-                        <option value="">Select a saved nutrition set</option>
-                        <?php foreach ($nutritionSets as $set): ?>
-                            <option value="<?php echo htmlspecialchars($set['nutritionID']); ?>">
-                                <?php echo htmlspecialchars($set['nutritionSetName']); ?> - <?php echo htmlspecialchars($set['plantName']); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <option value="">No saved nutrition sets available</option>
-                    <?php endif; ?>
-                </select>
-            </div>
-
-            <div class="form-group full-width">
-                <label for="nutritionSetName">
-                    <i class="fas fa-pen"></i> Custom Nutrition Set Name *
-                </label>
-                <input 
-                    type="text" 
-                    id="nutritionSetName" 
-                    name="nutritionSetName" 
-                    placeholder="Enter a name for this nutrition set"
-                    required
-                >
-            </div>
-
-            <div class="form-group full-width">
-                <label for="soilType">
-                    <i class="fas fa-layer-group"></i> Soil Type *
-                </label>
-                <select name="soilType" class="dropdown" id="soil-type" required>
-                    <option value="">Select soil type</option>
-                    <option value="sandyClayLoam">Sandy clay loam</option>
-                    <option value="loam">Loam</option>
-                    <option value="sandyClay">Sandy clay</option>
-                    <option value="siltLoam">Silt loam</option>
-                    <option value="silt">Silt</option>
-                    <option value="clayLoam">Clay loam</option>
-                    <option value="siltyClayLoam">Silty clay loam</option>
-                </select>
-            </div>
-
-            <div class="form-group full-width">
-                <label for="growthStage">
-                    <i class="fas fa-tree"></i> Growth Stages *
-                </label>
-                <select name="growthStage" class="dropdown" id="plant-stage" required>
-                    <option value="">Select growth stage</option>
-                    <option value="vegetative">Vegetative (3-15 Days)</option>
-                    <option value="lateVegetative">Late Vegetative (16-45 Days)</option>
-                    <option value="floweringToFruiting">Flowering to Fruiting (46-55 Days)</option>
-                    <option value="harvesting">Harvesting (56+ Days)</option>
-                </select>
-            </div>
-            
-            <div class="form-grid">
-                <h2>Fertilizer Information</h2>
-                <div id="fertilizerContainer"></div>
-
-                <button class="add-fert-btn" type="button" onclick="addFertilizer()">
-                    <i class="fas fa-plus"></i>Add Fertilizer
-                </button><br>
-
-                <h2>Plant Nutrition Parameters</h2><br>
-
-                <div class="form-group">
-                    <label for="numberOfPlants">
-                        <i class="fas fa-seedling"></i> Number of Plants*
-                    </label>
-                    <input 
-                        type="number" 
-                        id="numberOfPlants" 
-                        name="numberOfPlants" 
-                        required
-                        step="any"
-                        placeholder="Enter number of plants"
-                        value="<?php echo htmlspecialchars($_POST['numberOfPlants'] ?? ''); ?>"
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="soilN">
-                        <i class="fas fa-leaf"></i> Soil Nitrogen (N)
-                    </label>
-                    <input 
-                        type="number" 
-                        id="soilN" 
-                        name="soilN" 
-                        step="any"
-                        placeholder="Enter N value"
-                        value="<?php echo htmlspecialchars($_POST['soilN'] ?? ''); ?>"
-                    >
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilP">
-                        <i class="fas fa-seedling"></i> Soil Phosphorus (P)
-                    </label>
-                    <input 
-                        type="number" 
-                        id="soilP" 
-                        name="soilP" 
-                        step="any"
-                        placeholder="Enter P value"
-                        value="<?php echo htmlspecialchars($_POST['soilP'] ?? ''); ?>"
-                    >
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilK">
-                        <i class="fas fa-tree"></i> Soil Potassium (K)
-                    </label>
-                    <input 
-                        type="number" 
-                        id="soilK" 
-                        name="soilK" 
-                        step="any"
-                        placeholder="Enter K value"
-                        value="<?php echo htmlspecialchars($_POST['soilK'] ?? ''); ?>"
-                    >
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilEC">
-                        <i class="fas fa-bolt"></i> Soil Electrical Conductivity
-                    </label>
-                    <input 
-                        type="number" 
-                        id="soilEC" 
-                        name="soilEC" 
-                        step="any"
-                        placeholder="Enter EC value"
-                        value="<?php echo htmlspecialchars($_POST['soilEC'] ?? ''); ?>"
-                    >
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilPH">
-                        <i class="fas fa-tint"></i> Soil pH
-                    </label>
-                    <input 
-                        type="number" 
-                        id="soilPH" 
-                        name="soilPH" 
-                        step="any"
-                        placeholder="0.0 - 14.0"
-                        value="<?php echo htmlspecialchars($_POST['soilPH'] ?? ''); ?>"
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="liquidVolume">
-                        <i class="fas fa-water"></i> Liquid Volume (mL)
-                    </label>
-                    <input 
-                        type="number" 
-                        id="liquidVolume" 
-                        name="liquidVolume" 
-                        step="any"
-                        placeholder="Enter liquid volume"
-                        value="<?php echo htmlspecialchars($_POST['liquidVolume'] ?? ''); ?>"
-                    >
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilT">
-                        <i class="fas fa-thermometer-half"></i> Soil Temperature (°C)
-                    </label>
-                    <p class="temp">30° | 31°-34° | 35°</p>
-                </div>
-                
-                <div class="form-group">
-                    <label for="soilM">
-                        <i class="fas fa-tint"></i> Soil Moisture (%)
-                    </label>
-                    <p id="soil-moisture-display" class="empty-moisture-warning">Please Select a Soil Type</p>
-                </div>
-            </div>
-            
-            <button type="reset" class="reset-btn">
-                <i class="fas fa-undo"></i> Reset
-            </button>
-            <button type="submit" class="submit-btn">
-                <i class="fas fa-arrow-right-to-bracket"></i> Submit
-            </button>
-        </form>
-
-        <!-- Navigation Links -->
-        <div class="nav-links">
-            <a href="plants.php">
-                <i class="fas fa-arrow-left"></i> Back to Plants
-            </a>
-            <a href="dashboard.php">
-                <i class="fas fa-tachometer-alt"></i> Dashboard
-            </a>
-        </div>
-    </div>
     <script>
         const fertilizerDefaults = {
             vegetative: <?php echo json_encode($vegetativeDefaults); ?>,
@@ -435,6 +425,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         };
         const moistureThresholdValues = <?php echo json_encode($moistureThresholdValues); ?>;
     </script>
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/js/nutrition.js"></script>
 </body>
-</html> 
+</html>

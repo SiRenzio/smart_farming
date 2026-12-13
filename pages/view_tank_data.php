@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -169,60 +165,61 @@ function getFilterParams($excludePage = true) {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sensors - Smart Farming</title>
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    <link href="../assets/css/view_tank_data.css" rel="stylesheet">
-</head>
-<body>
-    <div class="page-container">
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-tint"></i>
+<?php
+$pageTitle   = $tankName;
+$pageCss     = ['view_tank_data.css'];
+$activeNav   = 'tanks';
+$pageContext = $tankName;
+$breadcrumb  = ['Nutrients & tanks' => 'dashboard.php#tanks'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="page-head">
+            <div>
+                <a href="dashboard.php" class="back-link"><i class="fas fa-arrow-left"></i> Dashboard</a>
+                <h1><?php echo htmlspecialchars($tankName); ?></h1>
+                <p>Pump and level history for this tank. The list refreshes on its own while you're on page 1.</p>
             </div>
-            <h1><?php echo htmlspecialchars($tankName); ?></h1>
-            <p>Monitor your liquid tank event.</p>
+            <div class="page-actions">
+                <a href="failsafe.php" class="btn"><i class="fas fa-sliders"></i> Tank settings</a>
+            </div>
         </div>
 
-        <div class="nav-links" style="display: flex; gap: 15px; align-items: center; margin-bottom: 20px;">
-            <a href="dashboard.php" style="margin: 0;">
-                <i class="fas fa-arrow-left"></i> Back to Dashboard
-            </a>
-            
+        <section class="card card-pad status-card">
+            <div class="status-bar-wrapper" id="tank-status-container">
+                <span class="status-label">System status</span>
+                <span class="indicator <?php echo $statusClass; ?>">
+                    <?php echo $currentStatus; ?>
+                </span>
+            </div>
+
             <?php if ($tankID == 2 || $tankID == 3): ?>
             <div class="center-wrapper" id="cancel-mixing-wrapper">
-                <div class="nav-links" style="margin-bottom: 0;"> 
-                    <button type="button" 
-                            id="cancelBtn" 
+                <div class="nav-links">
+                    <button type="button"
+                            id="cancelBtn"
                             data-tankid="<?php echo htmlspecialchars($tankID); ?>"
                             class="btn-cancel"
                             <?php echo $canCancelMixing ? '' : 'disabled'; ?>
                             title="<?php echo $canCancelMixing ? 'Cancel Mixing Process' : 'Disabled: System is not in the correct state to cancel'; ?>"
-                            style="background-color: <?php echo $canCancelMixing ? '#e74c3c' : '#bdc3c7'; ?>; 
-                                color: white; border: none; padding: 10px 15px; border-radius: 5px; 
-                                cursor: <?php echo $canCancelMixing ? 'pointer' : 'not-allowed'; ?>; 
-                                font-family: 'Inter', sans-serif; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="fas fa-ban"></i> Cancel Mixing
+                            style="background-color: <?php echo $canCancelMixing ? '#B3261E' : '#bdc3c7'; ?>;
+                                cursor: <?php echo $canCancelMixing ? 'pointer' : 'not-allowed'; ?>;">
+                        <i class="fas fa-ban"></i> Cancel mixing
                     </button>
                 </div>
             </div>
             <?php endif; ?>
-        </div>
-        
-        <div class="page-header">
-            
+        </section>
+
+        <section class="card card-pad filter-card" aria-label="Filters">
             <form method="GET" action="" id="filter-form">
                 <input type="hidden" name="tankID" value="<?php echo htmlspecialchars($tankID); ?>">
-                
+
                 <div class="filters-container">
                     <div class="filter">
-                        <label for="event"><i class="fa fa-filter"></i> Event:</label>
+                        <label for="event"><i class="fa fa-filter"></i> Event</label>
                         <select id="event" name="event" onchange="applyFilters()">
-                            <option value="" <?php echo $filterEvent === '' ? 'selected' : ''; ?>>All Event</option>
+                            <option value="" <?php echo $filterEvent === '' ? 'selected' : ''; ?>>All events</option>
                             <option value="1" <?php echo $filterEvent === '1' ? 'selected' : ''; ?>>Pumped</option>
                             <option value="0" <?php echo $filterEvent === '0' ? 'selected' : ''; ?>>Hold Watering</option>
                             <option value="NULL" <?php echo $filterEvent === 'NULL' ? 'selected' : ''; ?>>Able Watering</option>
@@ -230,100 +227,102 @@ function getFilterParams($excludePage = true) {
                     </div>
 
                     <div class="filter">
-                        <label for="dateFrom"><i class="fa fa-filter"></i> Date & Time (From):</label>
-                        <input type="datetime-local" name="dateFrom" id="dateFrom" 
-                               value="<?php echo htmlspecialchars($filterDateFrom); ?>" 
+                        <label for="dateFrom"><i class="fa fa-calendar"></i> From</label>
+                        <input type="datetime-local" name="dateFrom" id="dateFrom"
+                               value="<?php echo htmlspecialchars($filterDateFrom); ?>"
                                onchange="applyFilters()">
                     </div>
 
                     <div class="filter">
-                        <label for="dateTo"><i class="fa fa-filter"></i> Date & Time (To):</label>
-                        <input type="datetime-local" name="dateTo" id="dateTo" 
-                               value="<?php echo htmlspecialchars($filterDateTo); ?>" 
+                        <label for="dateTo"><i class="fa fa-calendar"></i> To</label>
+                        <input type="datetime-local" name="dateTo" id="dateTo"
+                               value="<?php echo htmlspecialchars($filterDateTo); ?>"
                                onchange="applyFilters()">
                     </div>
 
                     <div class="filter">
-                        <label>&nbsp;</label>
                         <a href="?tankID=<?php echo htmlspecialchars($tankID); ?>" class="btn btn-clear">
-                            <i class="fa-solid fa-rotate-left"></i> Clear
+                            <i class="fa-solid fa-rotate-left"></i> Clear filters
                         </a>
                     </div>
                 </div>
             </form>
+        </section>
 
-            <div class="status-bar-wrapper" id="tank-status-container">
-                <span class="status-label">System Status</span>
-                <span class="indicator <?php echo $statusClass; ?>">
-                    <?php echo $currentStatus; ?>
-                </span>
-            </div>
-
+        <section class="card events-card">
             <div id="data-wrapper">
                 <?php if (empty($data)): ?>
                 <div class="empty-state">
-                    <p>No sensor data found matching your criteria.</p>
+                    <div class="empty-icon"><i class="fas fa-water"></i></div>
+                    <h3>No tank events found</h3>
                     <?php if(!empty($filterDateFrom) || !empty($filterDateTo)): ?>
-                        <p><a href="?tankID=<?php echo htmlspecialchars($tankID); ?>">Clear Filters</a></p>
+                        <p>Nothing matches these dates. <a href="?tankID=<?php echo htmlspecialchars($tankID); ?>" class="clear-empty-link">Clear filters</a></p>
+                    <?php else: ?>
+                        <p>Events appear here when the tank pumps, holds or refills.</p>
                     <?php endif; ?>
                 </div>
                 <?php else: ?>
+                    <div class="table-wrap">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th><i class="fas fa-calendar"></i> Date & Time</th>
-                                <th><i class="fas fa-tint"></i> Watering Status</th>
-                                <th><i class="fas fa-tint"></i> Watering Flag</th>
-                                <th><i class="fas fa-water"></i> Watering Amount</th>
-                                <th><i class="fas fa-water"></i> Water Level</th>
+                                <th><i class="fas fa-calendar"></i> Date &amp; time</th>
+                                <th><i class="fas fa-faucet-drip"></i> Watering status</th>
+                                <th><i class="fas fa-flag"></i> Tank level flag</th>
+                                <th><i class="fas fa-droplet"></i> Amount watered</th>
+                                <th><i class="fas fa-water"></i> Water in tank</th>
                             </tr>
                         </thead>
                         <tbody id="tank-data-body">
-                            <?php foreach ($data as $row): 
+                            <?php foreach ($data as $row):
                                 // Preparing the strings for the mobile dropdown header
                                 $statusText = ($row['wateringstatus'] === 1) ? 'Pumped' : ($row['wateringstatus'] === 0 ? 'Hold Watering' : 'Able Watering');
                                 $dateText = date('M j, Y g:i A', strtotime($row['dateandtime']));
                                 $flagText = ($row['wateringFlag'] === 1) ? 'Low' : ($row['wateringFlag'] === 0 ? 'Full' : 'Idle');
+                                $statusPill = ($row['wateringstatus'] === 1) ? 'pill-info' : ($row['wateringstatus'] === 0 ? 'pill-warn' : 'pill-ok');
+                                $flagPill = ($row['wateringFlag'] === 1) ? 'pill-danger' : ($row['wateringFlag'] === 0 ? 'pill-ok' : 'pill-muted');
                             ?>
                                 <tr data-row-id="<?php echo strtotime($row['dateandtime']); ?>">
                                     <td class="first-col">
                                         <div class="mobile-accordion-header" onclick="this.closest('tr').classList.toggle('expanded')">
                                             <span class="mobile-title">
-                                                <i class="fas fa-tint"></i>
-                                                <?php echo htmlspecialchars($statusText) . ' - ' . $dateText; ?>
+                                                <span class="pill <?php echo $statusPill; ?>"><?php echo htmlspecialchars($statusText); ?></span>
+                                                <span class="mobile-date"><?php echo $dateText; ?></span>
                                             </span>
                                             <i class="fas fa-chevron-down chevron-icon"></i>
                                         </div>
-                                        
+
                                         <div class="td-content" data-label="Date & Time">
                                             <?php echo $dateText; ?>
                                         </div>
                                     </td>
-                                    <td class="numeric-value" data-label="Watering Status"><?php echo $statusText; ?></td>
-                                    <td class="numeric-value" data-label="Watering Flag"><?php echo $flagText; ?></td>
-                                    <td class="numeric-value" data-label="Watering Amount"><?php echo $row['wateringvolume'] !== null ? htmlspecialchars($row['wateringvolume']) . ' mL' : '-'; ?></td>
-                                    <td class="numeric-value" data-label="Water Level"><?php echo ($row['waterlevel'] === 0) ? '0' : ($row['liters'] !== null ? $row['liters'] . ' Liters' : '-'); ?></td>
+                                    <td class="numeric-value" data-label="Watering Status"><span class="pill <?php echo $statusPill; ?>"><?php echo $statusText; ?></span></td>
+                                    <td class="numeric-value" data-label="Tank Level Flag"><span class="pill <?php echo $flagPill; ?>"><?php echo $flagText; ?></span></td>
+                                    <td class="numeric-value" data-label="Amount Watered"><?php echo $row['wateringvolume'] !== null ? htmlspecialchars($row['wateringvolume']) . ' mL' : '-'; ?></td>
+                                    <td class="numeric-value" data-label="Water in Tank"><?php echo ($row['waterlevel'] === 0) ? '0' : ($row['liters'] !== null ? $row['liters'] . ' Liters' : '-'); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
 
                     <?php if ($totalPages > 1): ?>
+                        <div class="card-pad pager">
                         <div class="pagination-container">
                             <?php
-                                $queryParams = getFilterParams(); 
+                                $queryParams = getFilterParams();
                                 $maxButtons = 5;
                                 $startPage = max(1, $page - 2);
                                 $endPage = min($totalPages, $startPage + $maxButtons - 1);
-                                
+
                                 if ($endPage - $startPage < $maxButtons - 1) {
                                     $startPage = max(1, $endPage - $maxButtons + 1);
                                 }
                             ?>
 
-                            <a href="?<?php echo $queryParams; ?>&page=<?php echo max(1, $page - 1); ?>" 
-                               class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>">
-                               <i class="fa fa-chevron-circle-left"></i>
+                            <a href="?<?php echo $queryParams; ?>&page=<?php echo max(1, $page - 1); ?>"
+                               class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>" aria-label="Previous page">
+                               <i class="fa fa-chevron-left"></i>
                             </a>
 
                             <a href="?<?php echo $queryParams; ?>&page=1"
@@ -332,7 +331,7 @@ function getFilterParams($excludePage = true) {
                             </a>
 
                             <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
-                                <a href="?<?php echo $queryParams; ?>&page=<?php echo $i; ?>" 
+                                <a href="?<?php echo $queryParams; ?>&page=<?php echo $i; ?>"
                                    class="pagination-link <?php echo ($i == $page) ? 'active' : ''; ?>">
                                    <?php echo $i; ?>
                                 </a>
@@ -343,19 +342,25 @@ function getFilterParams($excludePage = true) {
                                 Last
                             </a>
 
-                            <a href="?<?php echo $queryParams; ?>&page=<?php echo min($totalPages, $page + 1); ?>" 
-                               class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>">
-                               <i class="fa fa-chevron-circle-right"></i>
+                            <a href="?<?php echo $queryParams; ?>&page=<?php echo min($totalPages, $page + 1); ?>"
+                               class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>" aria-label="Next page">
+                               <i class="fa fa-chevron-right"></i>
                             </a>
                         </div>
                         <div class="pagination-info">
-                            Showing page <?php echo $page; ?> of <?php echo $totalPages; ?>
+                            Page <?php echo $page; ?> of <?php echo $totalPages; ?>
+                        </div>
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
-        </div>
-    </div>
+        </section>
+<script>
+    SF.confirmRules.push({ sel: '#cancelBtn', danger: true, ok: 'Cancel mixing',
+        title: 'Cancel the current mix?',
+        body: 'The mixer stops and this batch is not sent to the plants. You can start a new mix afterwards.' });
+</script>
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/js/view_tank_data.js" defer></script>
 </body>
 </html>

@@ -44,359 +44,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <title>Testing Page</title>
-    <style>
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            color: #333;
-        }
-
-        .page-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .page-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .welcome-section h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-        }
-        .welcome-section p {
-            font-size: 1.1rem;
-            color: #666;
-            font-weight: 400;
-        }
-
-        .logout-btn {
-            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
-        }
-
-        .logout-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
-            text-decoration: none;
-        }
-
-        .sensors {
-            margin-top: 2rem;
-            background: #f8f9fa;
-            padding: 1rem;
-            border-radius: 25px;
-        }
-
-        .sensors-container {
-            overflow-x: auto;
-            max-height: 300px;
-        }
-
-        .sensors-table-header {
-            text-align: center;
-            margin-bottom: 1rem;
-            font-size: 1.5rem;
-            color: #333;
-        }
-
-        .sensors-table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-top: 1em; 
-        }
-
-        .sensors-table th, .sensors-table td { 
-            padding: 0.75em; 
-            text-align: center; 
-            border-bottom: 1px solid #dee2e6; 
-        }
-
-        .sensors-table th { 
-            background: #f8f9fa; 
-            font-weight: bold; 
-        
-        }
-        .sensors-table tr:hover { 
-            background: #f8f9fa; 
-        }
-
-
-        /* // tanks css */
-
-        .tank-container {
-            margin: 0 auto;
-        }
-
-        .tanks-list {
-            width: 100%;
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .tank-card {
-            background: #ffffff;
-            border-radius: 15px;
-            flex: 1; 
-            min-width: 200px;
-            height: 180px;
-            text-align: center;
-            padding: 15px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid #eee;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        .tank-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .tank-card h1 {
-            text-align: left;
-            font-size: 0.9rem;
-            color: #495057;
-            margin: 0;
-            padding: 10px 10px; 
-            font-weight: 600;
-            border-bottom: 1px solid #e9ecef;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .tank-card h2 {
-            font-size: 1.5rem;
-            color: #007bff;
-            margin: auto;
-            font-weight: 700;
-            padding: 10px;
-        }
-
-        /* actuator css */
-        .actuators {
-            margin-top: 40px;
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .actuator-header h1 {
-            text-align: left;
-            font-size: 1.2rem;
-            color: #495057;
-            margin: 0;
-            padding: 10px 10px; 
-            font-weight: 600;
-            border-bottom: 1px solid #e9ecef;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            color: white;
-            font-size: 1rem;
-            cursor: pointer;
-            width: 100%;
-            transition: background-color 0.3s ease, transform 0.2s ease;
-        }
-
-        .btn-primary {
-            background-color: #007bff;
-        }
-
-        .btn-primary:hover {
-            background-color: #0069d9;
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background-color: #6c757d;
-        }
-
-        .btn-secondary:hover {
-            background-color: #5a6268;
-            transform: translateY(-2px);
-        }
-
-        .btn-success {
-            background-color: #28a745;
-        }
-
-        .btn-success:hover {
-            background-color: #218838;
-            transform: translateY(-2px);
-        }
-
-        .liquid-amount-field {
-            margin-top: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .liquid-amount-field label {
-            font-weight: 500;
-            color: #495057;
-        }
-
-        .liquid-amount-field input {
-            padding: 10px;
-            border: 1px solid #ced4da;
-            border-radius: 5px;
-            font-size: 1rem;
-        }
-
-        .pump-motors {
-            background: #ffffff;
-            border-radius: 15px;
-            flex: 1; 
-            min-width: 200px;
-            height: 500px;
-            padding: 2rem;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid #eee;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        .pump-motors:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .mixers {
-            background: #ffffff;
-            border-radius: 15px;
-            flex: 1; 
-            min-width: 200px;
-            height: 500px;
-            padding: 2rem;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid #eee;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        .mixers:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .solenoids {
-            background: #ffffff;
-            border-radius: 15px;
-            flex: 1; 
-            min-width: 200px;
-            height: 500px;
-            padding: 2rem;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            border: 1px solid #eee;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-
-        .solenoids:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-    </style>
+    <meta name="theme-color" content="#005840">
+    <title>Hardware test bench · Smart Farming</title>
+    <link rel="preload" href="../assets/fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/poppins-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="../assets/css/all.min.css" rel="stylesheet">
+    <link href="../assets/css/theme.css?v=<?= @filemtime(__DIR__ . '/../assets/css/theme.css') ?>" rel="stylesheet">
+    <link href="../assets/css/app.css?v=<?= @filemtime(__DIR__ . '/../assets/css/app.css') ?>" rel="stylesheet">
+    <link href="../assets/css/test_page.css?v=<?= @filemtime(__DIR__ . '/../assets/css/test_page.css') ?>" rel="stylesheet">
+    <script src="../assets/js/ui.js?v=<?= @filemtime(__DIR__ . '/../assets/js/ui.js') ?>"></script>
 </head>
-<body>
-    <div class="page-container">
-        
-        <div class="page-header">
-            <div class="header-content">
-                <div class="welcome-section">
-                    <h1>Developer Test Page</h1>
-                    <p>This page is used for testing purposes.</p>
-                </div>
-                <div class="header-actions">
-                    <a href="../pages/dashboard.php" class="logout-btn">
-                        <i class="fas fa-sign-out-alt"></i> Exit
-                    </a>
-                </div>
+<body class="bench">
+    <header class="bench-bar">
+        <a href="../pages/dashboard.php" class="bench-brand">
+            <span class="brand-mark"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+            <span class="wordmark" translate="no"><b>Smart</b> <em>Farming</em></span>
+            <span class="bench-tag">Test bench</span>
+        </a>
+        <a href="../pages/dashboard.php" class="btn btn-sm bench-exit">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to dashboard
+        </a>
+    </header>
+
+    <main class="bench-main">
+        <div class="page-head">
+            <div>
+                <h1>Hardware test <em>bench.</em></h1>
+                <p>Send single commands to the pumps, mixers and valves, and watch the readings update every 5 seconds.</p>
             </div>
         </div>
 
-        <section class="tanks">
+        <div class="bench-warning" role="note">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <p><strong>These buttons drive the real hardware.</strong> Make sure the tanks and lines are ready before you press anything.</p>
+        </div>
+
+        <section class="bench-section tanks" aria-labelledby="tanksTitle">
+            <h2 id="tanksTitle" class="bench-h2">Tank levels</h2>
             <div class="tank-container">
                 <div class="tanks-list">
-                    
                     <?php foreach ($tankResult as $tank): ?>
                         <div class="tank-card" data-liquidsensor-id="<?= $tank['liquidsensorID'] ?? '' ?>">
-                            <h1><?php echo htmlspecialchars($tank['liquidtankname'] ?? 'Unknown Tank'); ?></h1>
-                            
-                            <h2 class="liquid-level"><?php echo htmlspecialchars($tank['currentliquidlevel']); ?>cm | <?php echo htmlspecialchars($tank['liters']); ?>L</h2>
+                            <div class="tank-card-head">
+                                <span class="tank-icon"><i class="fas fa-droplet" aria-hidden="true"></i></span>
+                                <h1><?php echo htmlspecialchars($tank['liquidtankname'] ?? 'Unknown Tank'); ?></h1>
+                            </div>
+                            <h2 class="liquid-level" data-live><?php echo htmlspecialchars($tank['currentliquidlevel']); ?>cm | <?php echo htmlspecialchars($tank['liters']); ?>L</h2>
+                            <p class="tank-note">Distance from the sensor to the liquid, and litres in the tank</p>
                         </div>
                     <?php endforeach; ?>
-
+                    <?php if (!$tankResult): ?>
+                        <p class="bench-empty">No tank readings yet. Levels appear here once the tank sensors report.</p>
+                    <?php endif; ?>
                 </div>
             </div>
         </section>
 
-        <section class="sensors">
-            <h1 class="sensors-table-header">Sensor Data</h1>
-            <div class="sensors-container">
-                <table class="sensors-table">
+        <section class="bench-section card sensors" aria-labelledby="sensorTitle">
+            <div class="card-head">
+                <div>
+                    <h2 id="sensorTitle" class="card-title sensors-table-header">Latest soil reading</h2>
+                    <p class="card-sub">Most recent row from any field node</p>
+                </div>
+                <span class="bench-live"><span aria-hidden="true"></span>Refreshes every 5 s</span>
+            </div>
+            <div class="table-wrap sensors-container">
+                <table class="data-table sensors-table">
                     <thead>
                         <tr>
-                            <th><i class="fas fa-satellite-dish"></i> Sensor</th>
-                            <th><i class="fas fa-calendar"></i> Date & Time</th>
-                            <th><i class="fas fa-leaf"></i> N</th>
-                            <th><i class="fas fa-seedling"></i> P</th>
-                            <th><i class="fas fa-tree"></i> K</th>
-                            <th><i class="fas fa-bolt"></i> EC</th>
-                            <th><i class="fas fa-tint"></i> pH</th>
-                            <th><i class="fas fa-thermometer-half"></i> Temp (°C)</th>
-                            <th><i class="fas fa-tint"></i> Moisture (%)</th>
+                            <th scope="col">Sensor</th>
+                            <th scope="col">Date &amp; time</th>
+                            <th scope="col" class="num">N</th>
+                            <th scope="col" class="num">P</th>
+                            <th scope="col" class="num">K</th>
+                            <th scope="col" class="num">EC</th>
+                            <th scope="col" class="num">pH</th>
+                            <th scope="col" class="num">Temp (°C)</th>
+                            <th scope="col" class="num">Moisture (%)</th>
                         </tr>
                     </thead>
                     <tbody id="sensor-data-body">
@@ -423,60 +147,64 @@
             </div>
         </section>
 
-        <section class="actuators">
-            <div class="pump-motors">
-                <div class="actuator-header">
-                    <h1><i class="fas fa-tint"></i> Pump Motors</h1>
+        <section class="bench-section actuators" aria-label="Actuators">
+            <div class="card act-card pump-motors">
+                <div class="card-head actuator-header">
+                    <div>
+                        <h2 class="card-title"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refill pumps</h2>
+                        <p class="card-sub">Fill a tank from the water source</p>
+                    </div>
                 </div>
-                <div class="button-group">
-                    <h3>Tank 1</h3>
-                    <button class="btn btn-primary" id="pump-tank-1"><i class="fas fa-tint"></i> Pump</button>
-                </div>
-                <div class="button-group">
-                    <h3>Tank 2</h3>
-                    <button class="btn btn-primary" id="pump-tank-2"><i class="fas fa-tint"></i> Pump</button>
-                </div>
-                <div class="button-group">
-                    <h3>Tank 3</h3>
-                    <button class="btn btn-primary" id="pump-tank-3"><i class="fas fa-tint"></i> Pump</button>
-                </div>
+                <ul class="act-list">
+                    <li class="button-group"><div><h3>Tank 1</h3><small>Pump motor 1</small></div>
+                        <button class="btn btn-primary" id="pump-tank-1"><i class="fas fa-play" aria-hidden="true"></i> Run pump</button></li>
+                    <li class="button-group"><div><h3>Tank 2</h3><small>Pump motor 2</small></div>
+                        <button class="btn btn-primary" id="pump-tank-2"><i class="fas fa-play" aria-hidden="true"></i> Run pump</button></li>
+                    <li class="button-group"><div><h3>Tank 3</h3><small>Pump motor 3</small></div>
+                        <button class="btn btn-primary" id="pump-tank-3"><i class="fas fa-play" aria-hidden="true"></i> Run pump</button></li>
+                </ul>
             </div>
-            <div class="mixers">
-                <div class="actuator-header">
-                    <h1><i class="fas fa-cogs"></i> Tank Mixers</h1>
+
+            <div class="card act-card mixers">
+                <div class="card-head actuator-header">
+                    <div>
+                        <h2 class="card-title"><i class="fas fa-fan" aria-hidden="true"></i> Mixers</h2>
+                        <p class="card-sub">Stir the fertilizer mix in a tank</p>
+                    </div>
                 </div>
-                <div class="button-group">
-                    <h3>Tank Mixer 2</h3>
-                    <button class="btn btn-secondary" id="mixer-tank-1"><i class="fas fa-cogs"></i> Mix</button>
-                </div>
-                <div class="button-group">
-                    <h3>Tank Mixer 3</h3>
-                    <button class="btn btn-secondary" id="mixer-tank-2"><i class="fas fa-cogs"></i> Mix</button>
-                </div>
+                <ul class="act-list">
+                    <li class="button-group"><div><h3>Tank 2</h3><small>Mixer 2</small></div>
+                        <button class="btn btn-secondary" id="mixer-tank-1"><i class="fas fa-fan" aria-hidden="true"></i> Run mixer</button></li>
+                    <li class="button-group"><div><h3>Tank 3</h3><small>Mixer 3</small></div>
+                        <button class="btn btn-secondary" id="mixer-tank-2"><i class="fas fa-fan" aria-hidden="true"></i> Run mixer</button></li>
+                </ul>
             </div>
-            <div class="solenoids">
-                <div class="actuator-header">
-                    <h1><i class="fas fa-shower"></i> Solenoids</h1>
+
+            <div class="card act-card solenoids">
+                <div class="card-head actuator-header">
+                    <div>
+                        <h2 class="card-title"><i class="fas fa-faucet-drip" aria-hidden="true"></i> Solenoid valves</h2>
+                        <p class="card-sub">Dispense a measured amount to the field</p>
+                    </div>
                 </div>
-                <div class="liquid-amount-field">
-                    <label for="liquidAmount">Liquid Amount (mL)</label>
-                    <input type="number" id="liquidAmount" name="liquidAmount" step="0.01" min="0">
+                <div class="liquid-amount-field form-group">
+                    <label for="liquidAmount">Amount to dispense (mL)</label>
+                    <input type="number" id="liquidAmount" name="liquidAmount" class="form-input" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 500">
+                    <small class="act-hint">Required before opening a valve</small>
                 </div>
-                <div class="button-group">
-                    <h3>Solenoid 1</h3>
-                    <button class="btn btn-success" id="valve-1"><i class="fas fa-shower"></i> Open</button>
-                </div>
-                <div class="button-group">
-                    <h3>Solenoid 2</h3>
-                    <button class="btn btn-success" id="valve-2"><i class="fas fa-shower"></i> Open</button>
-                </div>
-                <div class="button-group">
-                    <h3>Solenoid 3</h3>
-                    <button class="btn btn-success" id="valve-3"><i class="fas fa-shower"></i> Open</button>
-                </div>
+                <ul class="act-list">
+                    <li class="button-group"><div><h3>Valve 1</h3><small>Tank 1 line</small></div>
+                        <button class="btn btn-open" id="valve-1"><i class="fas fa-faucet-drip" aria-hidden="true"></i> Open valve</button></li>
+                    <li class="button-group"><div><h3>Valve 2</h3><small>Tank 2 line</small></div>
+                        <button class="btn btn-open" id="valve-2"><i class="fas fa-faucet-drip" aria-hidden="true"></i> Open valve</button></li>
+                    <li class="button-group"><div><h3>Valve 3</h3><small>Tank 3 line</small></div>
+                        <button class="btn btn-open" id="valve-3"><i class="fas fa-faucet-drip" aria-hidden="true"></i> Open valve</button></li>
+                </ul>
             </div>
         </section>
-    </div>
+
+        <p class="bench-foot">Pump and mixer commands queue for the ESP32. Valve commands go through the main automation API.</p>
+    </main>
+    <script src="test.js"></script>
 </body>
-<script src="test.js"></script>
 </html>

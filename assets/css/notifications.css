@@ -1,117 +1,89 @@
-.notification-wrapper {
-    position: fixed;
-    top: 2rem;
-    right: 2rem;
-    z-index: 9999;
-}
+/* Notification bell + dropdown (IDs used by assets/js/notifications.js). Tokens only. */
+.notification-wrapper { position: relative; }
 
-/* Bell */
-.notification-bell {
-    position: relative;
-    background: #ff7a18;
-    color: white;
-    width: 64px;
-    height: 64px;
-    font-size: 1.5rem;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 0 15px rgba(255, 122, 24, 0.6);
-    transition: 0.3s ease;
-}
-
-.notification-bell:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(255, 122, 24, 0.9);
-}
-
-/* Badge counter */
 .notification-count {
     position: absolute;
-    top: -7px;
-    right: -5px;
-    background: #ff3b3b;
-    color: white;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 0 2px var(--surface);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.notification-count:empty { display: none; }
 
-    min-width: 25px;
-    height: 25px;
-    padding: 6px 9px;
+.notification-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--s-2));
+    z-index: var(--z-dropdown);
+    width: 360px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+    overflow: hidden;
+}
 
-    border-radius: 50%;
-    
+.notif-header {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-14);
+}
+.notif-header a { font-size: var(--fs-12); font-weight: 600; text-decoration: none; }
+.notif-header a:hover { text-decoration: underline; }
 
-    font-size: 12px;
-    font-weight: bold;
-
-    line-height: 1;
+.notif-list { max-height: 380px; overflow-y: auto; }
+.notif-list:empty::after {
+    content: "No notifications yet.";
+    display: block;
+    padding: var(--s-6) var(--s-4);
+    color: var(--muted);
+    font-size: var(--fs-14);
+    text-align: center;
 }
 
-/* Dropdown */
-.notification-dropdown {
-    position: absolute;
-    top: 65px;
-    right: 0;
-    width: 320px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
-    overflow: hidden;
-    display: none;
-    animation: fadeIn 0.25s ease;
-    transition: 0.3s ease;
-}
-
-.notification-dropdown:hover {
-    transform: scale(1.02);
-    box-shadow: 0 0 25px rgba(255, 122, 24, 0.9);
-}
-
-/* Header */
-.notif-header {
-    padding: 12px 16px;
-    background: #ff7a18;
-    color: white;
-    border-bottom: 1px solid #ddd;
-}
-
-/* List */
-.notif-list {
-    max-height: 600px;
-    overflow-y: auto;
-}
-
-/* Item */
 .notif-item {
-    padding: 15px;
-    border-bottom: 1px solid #eee;
-    background-color: #ffffff; /* Default background for read items */
-    transition: background-color 0.3s ease;
+    position: relative;
+    padding: var(--s-3) var(--s-4) var(--s-3) var(--s-6);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-14);
 }
-
-/* New/Unread notification style */
-.notif-item.unread {
-    background-color: #e8f4fd; /* A soft blue to indicate it is new */
-    font-weight: bold; /* Optional: Make text bold for unread */
+.notif-item:last-child { border-bottom: 0; }
+.notif-item::before {
+    content: "";
+    position: absolute;
+    left: var(--s-4);
+    top: 19px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mist-300);
 }
+.notif-item p { color: var(--text-2); overflow-wrap: anywhere; }
+.notif-item small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.notif-item.unread { background: var(--primary-tint); }
+.notif-item.unread::before { background: var(--primary); box-shadow: 0 0 0 3px var(--lime-300); }
+.notif-item.unread p { color: var(--text); font-weight: 600; }
 
-/* Optional hover effect */
-.notif-item:hover {
-    background-color: #f5f5f5;
-}
-
-/* Animation */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-5px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+@media (max-width: 768px) {
+    .notification-dropdown {
+        position: fixed;
+        top: calc(var(--topbar-h) + var(--s-2));
+        left: var(--s-3);
+        right: var(--s-3);
+        width: auto;
     }
 }

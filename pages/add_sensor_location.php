@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -43,120 +39,116 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Sensor Location - Smart Farming</title>
-    
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    
-    <link href="../assets/leaflet/leaflet.css" rel="stylesheet" />
-    
-    <link href="../assets/css/add_sensor_location.css" rel="stylesheet">
-
-    <style>
-        /* Basic styling for the offline warning banner */
-        #offline-banner {
-            display: none;
-            background-color: #f39c12;
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            text-align: center;
-            font-weight: 500;
-        }
-    </style>
-</head>
-<body>
-    <div class="page-container">
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-map-marker-alt"></i>
-            </div>
-            <h1>Add New Sensor Location</h1>
-            <p>Indicate the location of your new sensor</p>
-        </div>
-
-        <?php if ($errors): ?>
-            <div class="error-message">
-                <i class="fas fa-exclamation-triangle"></i> 
-                <?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($success): ?>
-            <div class="success-message">
-                <i class="fas fa-check-circle"></i> <?php echo $success; ?>
-            </div>
-        <?php endif; ?>
-
-        <div class="form-card">
-            
-            <div id="offline-banner">
-                You are currently offline. Map background images will not load, but you can still drag the pin to set your exact coordinates or use GPS.
-            </div>
-
-            <form method="post" action="add_sensor_location.php" id="locationForm">
-                
-                <div class="form-group">
-                    <label for="sensorLocation">Sensor Location Name *</label>
-                    <input type="text" 
-                           id="sensorLocation"
-                           name="sensorLocation" 
-                           class="form-input"
-                           placeholder="Enter sensor location (e.g., Field 1, Plot 1)" 
-                           value="<?php echo htmlspecialchars($_POST['sensorLocation'] ?? ''); ?>"
-                           required>
+<?php
+$pageTitle   = 'Add farm location';
+$pageCss     = ['add_sensor_location.css'];
+$pageHead    = '<link href="../assets/leaflet/leaflet.css" rel="stylesheet" />';
+$activeNav   = 'add_location';
+$pageContext = 'Farm locations';
+$breadcrumb  = ['Sensors' => 'sensors.php', 'Manage sensors' => 'manage_sensors.php'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="form-page location-page">
+            <div class="page-head">
+                <div>
+                    <a href="manage_sensors.php" class="back-link"><i class="fas fa-arrow-left"></i> Manage sensors</a>
+                    <h1>Add a farm location</h1>
+                    <p>Name the place and pin it on the map. You'll pick this location when you deploy a sensor.</p>
                 </div>
+            </div>
 
-                <input type="hidden" id="latitude" name="latitude" value="">
-                <input type="hidden" id="longitude" name="longitude" value="">
+            <?php if ($errors): ?>
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div><?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?></div>
+                </div>
+            <?php endif; ?>
 
-                <div class="form-group">
-                    <label>Pin Location *</label>
-                    
-                    <div class="map-container">
-                        
-                        <div class="map-header search-pin-row">
+            <?php if ($success): ?>
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i> <div><?php echo $success; ?> <a href="manage_sensors.php">Deploy a sensor here</a>.</div>
+                </div>
+            <?php endif; ?>
+
+            <form method="post" action="add_sensor_location.php" id="locationForm" class="loc-layout">
+
+                <section class="card loc-controls">
+                    <div id="offline-banner" class="info-message" style="display: none;">
+                        <i class="fas fa-wifi"></i>
+                        <span>You're offline. Map images won't load, but you can still drag the pin or use GPS to set the location.</span>
+                    </div>
+
+                    <div class="step">
+                        <span class="step-num" aria-hidden="true">1</span>
+                        <div class="step-body">
+                            <div class="form-group">
+                                <label for="sensorLocation">Location name <span class="required">*</span></label>
+                                <input type="text"
+                                       id="sensorLocation"
+                                       name="sensorLocation"
+                                       class="form-input"
+                                       placeholder="e.g. Field 1, Rice paddy east"
+                                       value="<?php echo htmlspecialchars($_POST['sensorLocation'] ?? ''); ?>"
+                                       required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="latitude" name="latitude" value="">
+                    <input type="hidden" id="longitude" name="longitude" value="">
+
+                    <div class="step">
+                        <span class="step-num" aria-hidden="true">2</span>
+                        <div class="step-body">
+                            <label class="form-label" for="map-search">Find the spot <span class="required">*</span></label>
+                            <p class="form-hint step-hint">Search for a place, use your phone's location, or drag the pin on the map.</p>
+
                             <div class="search-container">
-                                <input type="text" id="map-search" class="search-input" placeholder="Search for a place (e.g., Iloilo)..." autocomplete="off">
+                                <i class="fas fa-magnifying-glass search-icon"></i>
+                                <input type="text" id="map-search" class="search-input form-input" placeholder="Search a place (e.g. Iloilo)" autocomplete="off">
                                 <div id="suggestions" class="suggestions-list"></div>
                             </div>
                             <button type="button" id="btn-pin-me" class="btn-pin-me">
-                                <i class="fas fa-location-arrow"></i> Pin my location
+                                <i class="fas fa-location-arrow"></i> Use my location
                             </button>
-                        </div>
 
-                        <div id="map"></div>
-                        
-                        <div class="map-footer">
-                            <div class="coord-display" id="coord-display">Lat: -, Lon: -</div>
+                            <div class="coord-box">
+                                <span class="coord-label">Pin position</span>
+                                <div class="coord-display" id="coord-display">Lat: -, Lon: -</div>
+                            </div>
                             <button type="button" id="btn-confirm" class="btn-confirm">
                                 Confirm Location
                             </button>
                         </div>
                     </div>
-                </div>
 
-                <button type="submit" class="submit-btn" id="submit-btn" disabled>
-                    <i class="fas fa-arrow-right-to-bracket"></i> Submit
-                </button>
+                    <div class="step step-last">
+                        <span class="step-num" aria-hidden="true">3</span>
+                        <div class="step-body">
+                            <p class="form-hint step-hint">Save becomes available after you confirm the pin.</p>
+                            <div class="form-actions">
+                                <a href="manage_sensors.php" class="btn">Cancel</a>
+                                <button type="submit" class="submit-btn" id="submit-btn" disabled>
+                                    <i class="fas fa-check"></i> Save location
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card loc-map" aria-label="Map">
+                    <div class="card-head">
+                        <div>
+                            <h2><i class="fas fa-map-location-dot" aria-hidden="true"></i> Map</h2>
+                            <p class="loc-map-hint">Drag the pin to the exact spot in your field</p>
+                        </div>
+                    </div>
+                    <div id="map"></div>
+                </section>
             </form>
-
-            <div class="nav-links">
-                <a href="manage_sensors.php">
-                    <i class="fas fa-arrow-left"></i> Back to Sensors
-                </a>
-                <a href="dashboard.php">
-                    <i class="fas fa-tachometer-alt"></i> Back to Dashboard
-                </a>
-            </div>
         </div>
-    </div>
-
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/leaflet/leaflet.js"></script>
     <script src="../assets/js/add_farm_location.js"></script>
 </body>

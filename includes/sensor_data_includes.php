@@ -1,10 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body>
+<?php /* intel_api.php poller — keep this script verbatim. Rendered inside the page body by includes/layout/shell_end.php */ ?>
     <script>
         let lastSensorDataID = null;
         let pollDelay = 5000; // Start with a 5-second delay
@@ -38,5 +32,3 @@
 
         pollSensors();
     </script>
-</body>
-</html>

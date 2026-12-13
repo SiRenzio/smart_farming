@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -120,56 +116,42 @@ function getFilterParams($excludePage = true) {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sensors - Smart Farming</title>
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    <link href="../assets/css/sensors.css" rel="stylesheet">
-    <script src="../assets/js/chart.umd.js"></script>
-</head>
-<body>
-    <div class="page-container">
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-microchip"></i>
+<?php
+$pageTitle   = 'Sensor readings';
+$pageCss     = ['sensors.css'];
+$activeNav   = 'sensors';
+$pageContext = 'Sensor readings';
+$breadcrumb  = ['Sensors' => 'sensors.php'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="page-head">
+            <div>
+                <h1>Sensor readings</h1>
+                <p>Soil nutrients, pH, temperature and moisture from your deployed sensors. Results update as soon as you change a filter.</p>
             </div>
-            <h1>Soil Sensors</h1>
-            <p>Monitor and manage your deployed sensors</p>
+            <div class="page-actions">
+                <a href="manage_sensors.php" class="btn"><i class="fas fa-microchip"></i> Manage sensors</a>
+            </div>
         </div>
 
-        <div class="message-container">
-            <?php if (isset($error)): ?>
+        <div class="message-container"><?php if (isset($error)): ?>
                 <div class="error-message">
                     <i class="fas fa-exclamation-triangle"></i> <?php echo htmlspecialchars($error); ?>
                 </div>
-            <?php endif; ?>
-            
-            <?php if (isset($success)): ?>
+            <?php endif; ?><?php if (isset($success)): ?>
                 <div class="success-message">
                     <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($success); ?>
                 </div>
-            <?php endif; ?>
-        </div>
+            <?php endif; ?></div>
 
-        <div class="nav-links">
-            <a href="dashboard.php">
-                <i class="fas fa-arrow-left"></i> Back to Dashboard
-            </a>
-            <a href="manage_sensors.php">
-                <i class="fas fa-list"></i> Manage Sensors
-            </a>
-        </div>
-        
-        <div class="page-header">
+        <section class="card card-pad filter-card" aria-label="Filters">
             <form id="filter-form">
                 <div class="filters-container">
                     <div class="filter">
-                        <label for="sensor"><i class="fa fa-filter"></i> Sensor:</label>
+                        <label for="sensor"><i class="fa fa-microchip"></i> Sensor</label>
                         <select id="sensor" name="sensor">
-                            <option value="">All Sensors</option>
+                            <option value="">All sensors</option>
                             <?php foreach ($sensorsList as $s): ?>
                                 <option value="<?php echo $s['soilSensorID']; ?>" <?php echo ($filterSensor == $s['soilSensorID']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($s['sensorName']); ?>
@@ -179,9 +161,9 @@ function getFilterParams($excludePage = true) {
                     </div>
 
                     <div class="filter">
-                        <label for="location"><i class="fa fa-filter"></i> Location:</label>
+                        <label for="location"><i class="fa fa-location-dot"></i> Location</label>
                         <select id="location" name="location">
-                            <option value="">All Locations</option>
+                            <option value="">All locations</option>
                             <?php foreach ($locationsList as $l): ?>
                                 <option value="<?php echo $l['locationID']; ?>" <?php echo ($filterLocation == $l['locationID']) ? 'selected' : ''; ?>>
                                     <?php echo htmlspecialchars($l['farmName']); ?>
@@ -191,61 +173,77 @@ function getFilterParams($excludePage = true) {
                     </div>
 
                     <div class="filter">
-                        <label for="dateFrom"><i class="fa fa-filter"></i> Date & Time (From):</label>
+                        <label for="dateFrom"><i class="fa fa-calendar"></i> From</label>
                         <input type="datetime-local" step="1" name="dateFrom" id="dateFrom" value="<?php echo htmlspecialchars($filterDateFrom); ?>">
                     </div>
 
                     <div class="filter">
-                        <label for="dateTo"><i class="fa fa-filter"></i> Date & Time (To):</label>
+                        <label for="dateTo"><i class="fa fa-calendar"></i> To</label>
                         <input type="datetime-local" step="1" name="dateTo" id="dateTo" value="<?php echo htmlspecialchars($filterDateTo); ?>">
                     </div>
 
                     <div class="filter clear-filter">
-                        <label class="hide-mobile">&nbsp;</label>
                         <a href="#" id="btn-clear-filters" class="btn btn-clear">
-                            <i class="fa-solid fa-rotate-left"></i> Clear
+                            <i class="fa-solid fa-rotate-left"></i> Clear filters
                         </a>
                     </div>
                 </div>
             </form>
+        </section>
 
-            <div id="main-data-container">
-                <?php if (empty($data)): ?>
+        <div id="main-data-container">
+            <?php if (empty($data)): ?>
+            <section class="card">
                 <div class="empty-state">
-                    <p>No sensor data found matching your criteria.</p>
+                    <div class="empty-icon"><i class="fas fa-satellite-dish"></i></div>
+                    <h3>No readings found</h3>
                     <?php if(!empty($filterSensor) || !empty($filterLocation) || !empty($filterDateFrom)): ?>
-                        <p><a href="sensors.php">Clear Filters</a></p>
+                        <p>No readings match these filters. <a href="sensors.php">Clear filters</a> to see everything.</p>
                     <?php else: ?>
-                        <p><a href="manage_sensors.php">Register or Deploy your first sensor</a> to get started.</p>
+                        <p>Readings appear here once a sensor is deployed. <a href="manage_sensors.php">Register or deploy your first sensor</a>.</p>
                     <?php endif; ?>
                 </div>
-                <?php else: ?>
-                    
+            </section>
+            <?php else: ?>
+
+                <section class="card card-pad visual-card" aria-label="Latest readings per sensor">
+                    <div class="section-head">
+                        <div>
+                            <h2><i class="fas fa-chart-line"></i>Latest readings</h2>
+                            <p>The last 10 readings for each sensor. Use the arrows to switch sensors.</p>
+                        </div>
+                    </div>
                     <div class="visual-dashboard-container">
-                        <button class="carousel-btn prev" onclick="scrollCarousel(-1)"><i class="fas fa-chevron-left"></i></button>
-                        
+                        <button class="carousel-btn prev" onclick="scrollCarousel(-1)" aria-label="Previous sensor"><i class="fas fa-chevron-left"></i></button>
+
                         <div class="carousel-viewport" id="carousel-inner">
                         </div>
-                        
-                        <button class="carousel-btn next" onclick="scrollCarousel(1)"><i class="fas fa-chevron-right"></i></button>
+
+                        <button class="carousel-btn next" onclick="scrollCarousel(1)" aria-label="Next sensor"><i class="fas fa-chevron-right"></i></button>
                     </div>
-                    
-                    <table class="data-table">
-                        <div class="table-header">
-                            <h2> Sensors Raw Data</h2>
+                </section>
+
+                <section class="card raw-card">
+                    <div class="section-head card-pad table-header">
+                        <div>
+                            <h2><i class="fas fa-table"></i>All readings</h2>
+                            <p>Newest first. On a phone, tap a reading to see every value.</p>
                         </div>
+                    </div>
+                    <div class="table-wrap">
+                    <table class="data-table">
                         <thead>
                             <tr>
                                 <th><i class="fas fa-satellite-dish"></i> Sensor</th>
-                                <th><i class="fas fa-calendar"></i> Date & Time</th>
-                                <th><i class="fas fa-leaf"></i> N</th>
-                                <th><i class="fas fa-seedling"></i> P</th>
-                                <th><i class="fas fa-tree"></i> K</th>
-                                <th><i class="fas fa-bolt"></i> EC</th>
-                                <th><i class="fas fa-tint"></i> pH</th>
-                                <th><i class="fas fa-thermometer-half"></i> Temp (°C)</th>
-                                <th><i class="fas fa-tint"></i> Moisture (%)</th>
-                                <th><i class="fas fa-cogs"></i> Action</th>
+                                <th><i class="fas fa-calendar"></i> Date &amp; time</th>
+                                <th>N</th>
+                                <th>P</th>
+                                <th>K</th>
+                                <th>EC</th>
+                                <th>pH</th>
+                                <th>Temp (°C)</th>
+                                <th>Moisture (%)</th>
+                                <th><span class="sr-only">Actions</span></th>
                             </tr>
                         </thead>
                         <tbody id="sensor-data-body">
@@ -287,23 +285,25 @@ function getFilterParams($excludePage = true) {
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                    </div>
 
                     <?php if ($totalPages > 1): ?>
+                        <div class="card-pad pager">
                         <div class="pagination-container">
                             <?php
-                                $queryParams = getFilterParams(); 
+                                $queryParams = getFilterParams();
                                 $maxButtons = 5;
                                 $startPage = max(1, $page - 2);
                                 $endPage = min($totalPages, $startPage + $maxButtons - 1);
-                                
+
                                 if ($endPage - $startPage < $maxButtons - 1) {
                                     $startPage = max(1, $endPage - $maxButtons + 1);
                                 }
                             ?>
 
-                            <a href="?<?php echo $queryParams; ?>&page=<?php echo max(1, $page - 1); ?>" 
-                               class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>">
-                               <i class="fa fa-chevron-circle-left"></i>
+                            <a href="?<?php echo $queryParams; ?>&page=<?php echo max(1, $page - 1); ?>"
+                               class="pagination-link <?php echo ($page <= 1) ? 'disabled' : ''; ?>" aria-label="Previous page">
+                               <i class="fa fa-chevron-left"></i>
                             </a>
 
                             <a href="?<?php echo $queryParams; ?>&page=1"
@@ -312,7 +312,7 @@ function getFilterParams($excludePage = true) {
                             </a>
 
                             <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
-                                <a href="?<?php echo $queryParams; ?>&page=<?php echo $i; ?>" 
+                                <a href="?<?php echo $queryParams; ?>&page=<?php echo $i; ?>"
                                    class="pagination-link <?php echo ($i == $page) ? 'active' : ''; ?>">
                                    <?php echo $i; ?>
                                 </a>
@@ -323,29 +323,34 @@ function getFilterParams($excludePage = true) {
                                 Last
                             </a>
 
-                            <a href="?<?php echo $queryParams; ?>&page=<?php echo min($totalPages, $page + 1); ?>" 
-                               class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>">
-                               <i class="fa fa-chevron-circle-right"></i>
+                            <a href="?<?php echo $queryParams; ?>&page=<?php echo min($totalPages, $page + 1); ?>"
+                               class="pagination-link <?php echo ($page >= $totalPages) ? 'disabled' : ''; ?>" aria-label="Next page">
+                               <i class="fa fa-chevron-right"></i>
                             </a>
                         </div>
                         <div class="pagination-info">
-                            Showing page <?php echo $page; ?> of <?php echo $totalPages; ?>
+                            Page <?php echo $page; ?> of <?php echo $totalPages; ?>
+                        </div>
                         </div>
                     <?php endif; ?>
-                <?php endif; ?>
-            </div>
+                </section>
+            <?php endif; ?>
         </div>
-    </div>
+
     <div id="modal" class="modal">
         <div class="modal-backdrop"></div>
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Sensor Details</h3>
-                <button id="close-btn">&times;</button>
+                <h3>Reading details</h3>
+                <button id="close-btn" aria-label="Close">&times;</button>
             </div>
             <div id="modal-content"></div>
         </div>
     </div>
+<?php include '../includes/layout/shell_end.php'; ?>
+    <script src="../assets/js/chart.umd.js"></script>
+    <script src="<?= sf_asset('js/chart-theme.js') ?>"></script>
     <script src="../assets/js/sensors.js"></script>
+    <script src="<?= sf_asset('js/sensors-extras.js') ?>"></script>
 </body>
 </html>

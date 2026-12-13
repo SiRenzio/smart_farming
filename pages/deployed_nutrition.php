@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -58,65 +54,62 @@ foreach ($nutritionData as $nutrition) {
     $stmt->close();
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Nutrition - Smart Farming</title>
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    <link href="../assets/css/view_nutrition.css" rel="stylesheet">
-</head>
-<body>
-    <div class="page-container">
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-leaf"></i>
+
+<?php
+// Display labels only (stored values are unchanged)
+$stageLabels = ['vegetative' => 'Vegetative', 'lateVegetative' => 'Late vegetative', 'floweringToFruiting' => 'Flowering to fruiting', 'harvesting' => 'Harvesting'];
+$soilLabels  = ['sandyClayLoam' => 'Sandy clay loam', 'loam' => 'Loam', 'sandyClay' => 'Sandy clay', 'siltLoam' => 'Silt loam', 'silt' => 'Silt', 'clayLoam' => 'Clay loam', 'siltyClayLoam' => 'Silty clay loam'];
+
+$pageTitle   = 'Deployed nutrition';
+$pageCss     = ['view_nutrition.css'];
+$activeNav   = 'tanks';
+$pageContext = 'Deployed nutrition';
+$breadcrumb  = ['Nutrients & tanks' => 'dashboard.php#tanks'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="page-head">
+            <div>
+                <a href="dashboard.php" class="back-link"><i class="fas fa-arrow-left"></i> Dashboard</a>
+                <h1>Deployed nutrition</h1>
+                <p>The nutrition set your deployed sensor is working with.</p>
             </div>
-            <h1>Deployed Plant Nutrition</h1>
-            <p>Comprehensive nutrition requirements and soil conditions</p>
-        </div>
-
-        <div class="plant-info">
-            <strong><i class="fas fa-seedling"></i> Plant:</strong> 
-            <span><?php echo htmlspecialchars($plantName); ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;      
-            <strong><i class="fas fa-dna"></i> Variety:</strong> 
-            <span><?php echo htmlspecialchars($plantVariety); ?></span>
-        </div>
-
-        <div class="nav-links">
-            <a href="dashboard.php">
-                <i class="fas fa-arrow-left"></i> Dashboard
-            </a>
+            <div class="page-actions plant-info">
+                <span class="context-chip"><i class="fas fa-seedling"></i> <?php echo htmlspecialchars($plantName); ?></span>
+                <span class="context-chip chip-soil"><i class="fas fa-dna"></i> <?php echo htmlspecialchars($plantVariety); ?></span>
+            </div>
         </div>
 
         <?php if (empty($nutritionData)): ?>
-            <div class="empty-state">
-                <div class="icon">
-                    <i class="fas fa-leaf"></i>
+            <section class="card">
+                <div class="empty-state">
+                    <div class="icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h3>No nutrition data</h3>
+                    <p>This plant has no nutrition set yet. Add one so the system knows what it needs.</p>
+                    <a href="add_nutrition.php?plantID=<?php echo $plantID; ?>" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add nutrition set
+                    </a>
                 </div>
-                <h3>No Nutrition Data</h3>
-                <p>This plant doesn't have any nutrition requirements defined yet. Add nutrition needs to get started.</p>
-                <a href="add_nutrition.php?plantID=<?php echo $plantID; ?>" class="btn-primary">
-                    <i class="fas fa-plus"></i> Add Nutrition Needs
-                </a>
-            </div>
+            </section>
         <?php else: ?>
-        <div class="nutrition-container">
+        <section class="nutrition-container card">
+                <div class="table-wrap">
                 <table class="nutrition-table">
                     <thead>
                         <tr>
-                            <th><i class="fas fa-layer-group"></i> Soil Type</th>
-                            <th><i class="fas fa-water"></i> Moisture Threshold</th>
-                            <th><i class="fas fa-tree"></i> Growth Stage</th>
+                            <th><i class="fas fa-layer-group"></i> Soil type</th>
+                            <th><i class="fas fa-water"></i> Moisture (%)</th>
+                            <th><i class="fas fa-tree"></i> Growth stage</th>
                             <th><i class="fas fa-thermometer-half"></i> Temperature</th>
                             <th><i class="fas fa-leaf"></i> Nitrogen (N)</th>
-                            <th><i class="fas fa-poo-storm"></i> Fertilizer</th>
-                            <th><i class="fas fa-cog"></i> Actions</th>
+                            <th><i class="fas fa-sack-xmark"></i> Fertilizer</th>
+                            <th><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
+                        <?php
                         $nutritionSetStages = '';
                         foreach ($nutritionData as $nutrition):
                             if ($nutritionSetStages !== $nutrition['nutritionSetName']):
@@ -128,30 +121,30 @@ foreach ($nutritionData as $nutrition) {
                                 </td>
                             </tr>
                             <?php endif; ?>
-                            
+
                             <tr class="nutrition-values">
                                 <td class="first-col">
                                     <div class="mobile-accordion-header" onclick="this.closest('tr').classList.toggle('expanded')">
                                         <span>
-                                            <i class="fas fa-tree" style="margin-right: 8px; color: #4CAF50;"></i> 
-                                            <?php echo htmlspecialchars($nutrition['growthStage'] ?? 'All Stages'); ?>
+                                            <i class="fas fa-tree"></i>
+                                            <?php echo htmlspecialchars($stageLabels[$nutrition['growthStage']] ?? ($nutrition['growthStage'] ?? 'All Stages')); ?>
                                         </span>
                                         <i class="fas fa-chevron-down chevron-icon"></i>
                                     </div>
                                     <div class="td-content" data-label="Soil Type">
-                                        <?php echo $nutrition['soilType'] !== null ? htmlspecialchars($nutrition['soilType']) : '-'; ?>
+                                        <?php echo $nutrition['soilType'] !== null ? htmlspecialchars($soilLabels[$nutrition['soilType']] ?? $nutrition['soilType']) : '-'; ?>
                                     </div>
                                 </td>
-                                <td data-label="Moisture Threshold"><?php echo $nutrition['meanMoistureThreshold'] !== null ? htmlspecialchars($nutrition['meanMoistureThreshold']) . " | " . htmlspecialchars($nutrition['meanMoistureThreshold'] + 5) . " | " . htmlspecialchars($nutrition['meanMoistureThreshold'] + 10) : '-'; ?></td>
-                                <td data-label="Growth Stage" class="desktop-stage-cell"><?php echo $nutrition['growthStage'] !== null ? htmlspecialchars($nutrition['growthStage']) : '-'; ?></td>
-                                <td data-label="Temperature">30° | 31°-34° | 35°</td>
-                                <td data-label="Nitrogen (N)"><?php echo $nutrition['soilN'] !== null ? htmlspecialchars($nutrition['soilN']) : '-'; ?></td>
+                                <td data-label="Moisture Threshold" class="numeric-value"><?php echo $nutrition['meanMoistureThreshold'] !== null ? htmlspecialchars($nutrition['meanMoistureThreshold']) . " | " . htmlspecialchars($nutrition['meanMoistureThreshold'] + 5) . " | " . htmlspecialchars($nutrition['meanMoistureThreshold'] + 10) : '-'; ?></td>
+                                <td data-label="Growth Stage" class="desktop-stage-cell"><?php echo $nutrition['growthStage'] !== null ? htmlspecialchars($stageLabels[$nutrition['growthStage']] ?? $nutrition['growthStage']) : '-'; ?></td>
+                                <td data-label="Temperature" class="numeric-value">30° | 31°-34° | 35°</td>
+                                <td data-label="Nitrogen (N)" class="numeric-value"><?php echo $nutrition['soilN'] !== null ? htmlspecialchars($nutrition['soilN']) : '-'; ?></td>
                                 <td data-label="Fertilizer">
-                                    <?php 
+                                    <?php
                                         if (isset($fertilizerData[$nutrition['nutritionID']])) {
                                             foreach ($fertilizerData[$nutrition['nutritionID']] as $fertilizer) {
                                                 echo '<span class="fert-badge">'
-                                                    . htmlspecialchars($fertilizer['fertilizerName']) 
+                                                    . htmlspecialchars($fertilizer['fertilizerName'])
                                                     . ' (' . htmlspecialchars($fertilizer['fertilizerAmount']) . 'g)</span>';
                                             }
                                         } else {
@@ -179,19 +172,26 @@ foreach ($nutritionData as $nutrition) {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>
+                </div>
+            </section>
         <?php endif; ?>
-    </div>
+
     <div id="modal" class="modal">
         <div class="modal-backdrop"></div>
         <div class="modal-box">
             <div class="modal-header">
-                <h3>Nutrition Details</h3>
-                <button id="close-btn">&times;</button>
+                <h3>Nutrition set details</h3>
+                <button id="close-btn" aria-label="Close">&times;</button>
             </div>
             <div id="modal-content"></div>
         </div>
     </div>
+<script>
+    SF.confirmRules.push({ sel: '.cancel-btn', danger: true, ok: 'Stop using set',
+        title: 'Stop using this nutrition set?',
+        body: 'The tanks stop mixing with this set. Pick another set and press Use when you are ready.' });
+</script>
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/js/nutrition_sets.js" defer></script>
 </body>
 </html>

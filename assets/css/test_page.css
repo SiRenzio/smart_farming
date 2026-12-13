@@ -1,0 +1,190 @@
+/* Hardware test bench (test/test.php). Tokens only. */
+
+body.bench { min-height: 100vh; background: var(--bg); }
+
+/* test.php's PHP block includes the notification widget, but this page loads no
+   notification script, so it would render as dead markup above the top bar. */
+body.bench > .notification-wrapper { display: none; }
+
+/* ---------- Top bar ---------- */
+.bench-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    height: 64px;
+    padding: 0 var(--s-6);
+    background: var(--forest-900);
+}
+.bench-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-width: 0;
+    color: var(--white);
+    font-size: var(--fs-16);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+}
+.bench-brand:hover { color: var(--white); }
+.bench-brand .brand-mark { background: var(--accent); color: var(--on-accent); }
+.bench-tag {
+    padding: 2px 10px;
+    border: 1px solid var(--side-line);
+    border-radius: var(--r-pill);
+    color: var(--side-text);
+    font-size: var(--fs-12);
+    font-style: italic;
+    font-weight: var(--fw-light);
+    white-space: nowrap;
+}
+.bench-exit { flex-shrink: 0; }
+
+/* ---------- Page ---------- */
+.bench-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--s-6) var(--s-6) var(--s-7);
+}
+.bench-main .page-head h1 em { font-style: italic; font-weight: var(--fw-light); color: var(--forest-500); }
+
+.bench-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin-bottom: var(--s-6);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--warning-border);
+    border-left: 4px solid var(--warning);
+    border-radius: var(--r-sm);
+    background: var(--warning-bg);
+    color: var(--warning-fg);
+    font-size: var(--fs-14);
+}
+.bench-warning i { margin-top: 3px; }
+.bench-warning strong { font-weight: var(--fw-semibold); }
+
+.bench-section { margin-bottom: var(--s-6); }
+.bench-h2 {
+    margin-bottom: var(--s-3);
+    font-size: var(--fs-16);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---------- Tanks ---------- */
+.tanks-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--s-4);
+}
+.tank-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-1);
+}
+.tank-card-head { display: flex; align-items: center; gap: var(--s-2); }
+.tank-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-sm);
+    background: var(--info-bg);
+    color: var(--water);
+    font-size: var(--fs-12);
+}
+.tank-card h1 { font-size: var(--fs-14); font-weight: var(--fw-semibold); color: var(--text-2); }
+.tank-card .liquid-level {
+    color: var(--primary);
+    font-size: var(--fs-28);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.tank-note { color: var(--muted); font-size: var(--fs-12); font-style: italic; font-weight: var(--fw-light); }
+.bench-empty { color: var(--muted); font-style: italic; }
+
+/* ---------- Sensor table ---------- */
+.sensors .card-head h2 { font-size: var(--fs-16); }
+.card-sub { margin-top: 2px; color: var(--muted); font-size: var(--fs-12); font-style: italic; }
+.bench-live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    color: var(--muted);
+    font-size: var(--fs-12);
+    white-space: nowrap;
+}
+.bench-live span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: bench-blink 2s ease-in-out infinite;
+}
+@keyframes bench-blink { 50% { opacity: 0.3; } }
+
+.sensors .table-wrap { border-radius: 0 0 var(--r) var(--r); }
+.sensors-table th.num,
+.sensors-table td:nth-child(n+3) { text-align: right; font-variant-numeric: tabular-nums; }
+.sensors-table td:nth-child(2) { white-space: nowrap; color: var(--text-2); }
+.sensors-table td:nth-child(n+3) { font-weight: var(--fw-semibold); }
+.sensors-table small { color: var(--muted); font-size: var(--fs-12); }
+.sensors-table td[colspan] { text-align: center; color: var(--muted); font-style: italic; font-weight: var(--fw-regular); }
+
+/* ---------- Actuators ---------- */
+.actuators {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+    align-items: start;
+}
+.act-list { list-style: none; }
+.act-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: 56px;
+    padding: var(--s-2) var(--s-5);
+    border-bottom: 1px solid var(--line);
+}
+.act-list li:last-child { border-bottom: 0; }
+.act-list h3 { font-size: var(--fs-14); font-weight: var(--fw-semibold); }
+.act-list small { color: var(--muted); font-size: var(--fs-12); font-style: italic; font-weight: var(--fw-light); }
+.act-list .btn { flex-shrink: 0; min-height: 36px; font-size: var(--fs-12); }
+
+.liquid-amount-field { margin: 0; padding: var(--s-4) var(--s-5); border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.act-hint { display: block; margin-top: var(--s-1); color: var(--muted); font-size: var(--fs-12); font-style: italic; }
+
+/* The button that actually moves water: lime fill, dark text */
+.btn.btn-open { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.btn.btn-open:hover { background: var(--lime-500); color: var(--on-accent); }
+
+.bench-foot { color: var(--muted); font-size: var(--fs-12); font-style: italic; font-weight: var(--fw-light); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .actuators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+    .bench-bar { padding: 0 var(--s-4); }
+    .bench-main { padding: var(--s-5) var(--s-4) var(--s-6); }
+    .actuators { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+    .bench-tag, .bench-brand .wordmark { display: none; }
+    .act-list li { padding: var(--s-2) var(--s-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .bench-live span { animation: none; }
+}

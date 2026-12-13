@@ -1,11 +1,7 @@
 <?php
 session_start();
 require_once '../db.php';
-require_once '../includes/notification.php';
-require_once '../includes/sensor_data_includes.php';
 
-// For testing purposes
-require_once '../includes/test_page_button.php';
 
 if (!isset($_SESSION['userID'])) {
     header('Location: login.php');
@@ -37,79 +33,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Plant - Smart Farming</title>
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-    <link href="../assets/css/add_plant.css" rel="stylesheet">
-</head>
-<body>
-    <div class="page-container">
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-seedling"></i>
+
+<?php
+$pageTitle   = 'Add a plant';
+$pageCss     = ['add_plant.css'];
+$activeNav   = 'add_plant';
+$pageContext = 'Add a plant';
+$breadcrumb  = ['Crops' => 'plants.php', 'My plants' => 'plants.php'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
+        <div class="form-page">
+            <div class="page-head">
+                <div>
+                    <a href="plants.php" class="back-link"><i class="fas fa-arrow-left"></i> My plants</a>
+                    <h1>Add a plant</h1>
+                    <p>Add the crop you're growing. Next you'll set its nutrition needs.</p>
+                </div>
             </div>
-            <h1>Add New Plant</h1>
-            <p>Register a new plant in your smart farming system</p>
+
+            <section class="card card-pad form-card">
+                <?php if ($errors): ?>
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div><?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?></div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($success): ?>
+                    <div class="success-message">
+                        <i class="fas fa-check-circle"></i> <div><?php echo $success; ?></div>
+                    </div>
+                <?php endif; ?>
+
+                <form method="post" action="add_plant.php" id="addPlantForm">
+                    <div class="form-group">
+                        <label for="plantName">Plant name <span class="required">*</span></label>
+                        <input type="text"
+                               id="plantName"
+                               name="plantName"
+                               class="form-input"
+                               placeholder="e.g. Tomato, Corn, Rice"
+                               required
+                               value="<?php echo htmlspecialchars($_POST['plantName'] ?? ''); ?>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="plantVariety">Variety <span class="optional">(optional)</span></label>
+                        <input type="text"
+                               id="plantVariety"
+                               name="plantVariety"
+                               class="form-input"
+                               placeholder="e.g. Beefsteak, Sweet corn"
+                               value="<?php echo htmlspecialchars($_POST['plantVariety'] ?? ''); ?>">
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="plants.php" class="btn">Cancel</a>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-check"></i> Save plant
+                        </button>
+                    </div>
+                </form>
+            </section>
         </div>
-
-        <!-- Form Card -->
-        <div class="form-card">
-            <?php if ($errors): ?>
-                <div class="error-message">
-                    <i class="fas fa-exclamation-triangle"></i> 
-                    <?php foreach ($errors as $e) echo htmlspecialchars($e) . '<br>'; ?>
-                </div>
-            <?php endif; ?>
-
-            <?php if ($success): ?>
-                <div class="success-message">
-                    <i class="fas fa-check-circle"></i> <?php echo $success; ?>
-                </div>
-            <?php endif; ?>
-
-            <form method="post" action="add_plant.php" id="addPlantForm">
-                <div class="form-group">
-                    <label for="plantName">Plant Name *</label>
-                    <input type="text" 
-                           id="plantName"
-                           name="plantName" 
-                           class="form-input"
-                           placeholder="Enter plant name (e.g., Tomato, Corn, Wheat)" 
-                           required 
-                           value="<?php echo htmlspecialchars($_POST['plantName'] ?? ''); ?>">
-                </div>
-
-                <div class="form-group">
-                    <label for="plantVariety">Plant Variety</label>
-                    <input type="text" 
-                           id="plantVariety"
-                           name="plantVariety" 
-                           class="form-input"
-                           placeholder="Enter variety (e.g., Beefsteak, Sweet Corn, Winter Wheat)" 
-                           value="<?php echo htmlspecialchars($_POST['plantVariety'] ?? ''); ?>">
-                </div>
-
-                <button type="submit" class="submit-btn">
-                    <i class="fas fa-arrow-right-to-bracket"></i> Submit
-                </button>
-            </form>
-
-            <div class="nav-links">
-                <a href="dashboard.php">
-                    <i class="fas fa-arrow-left"></i> Back to Dashboard
-                </a>
-                <a href="plants.php">
-                    <i class="fas fa-list"></i> View All Plants
-                </a>
-            </div>
-        </div>
-    </div>
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/js/jquery-1.9.1.min.js"></script>
     <script src="../assets/js/add_plant.js"></script>
 </body>
-</html> 
+</html>

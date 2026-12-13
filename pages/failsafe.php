@@ -1,6 +1,4 @@
 <?php
-    require_once '../includes/notification.php';
-    require_once '../includes/sensor_data_includes.php';
     session_start();
 
     // Define the path to the JSON file
@@ -44,23 +42,22 @@
         }
     }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Failsafe Settings</title>
-    <link rel="stylesheet" href="../assets/css/failsafe.css">
-    <link href="../assets/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <div class="page-container">
+
+<?php
+$pageTitle   = 'Failsafe & timers';
+$pageCss     = ['failsafe.css'];
+$activeNav   = 'settings';
+$pageContext = 'Failsafe & timers';
+$breadcrumb  = ['System' => 'failsafe.php'];
+include '../includes/layout/head.php';
+include '../includes/layout/shell_start.php';
+?>
         <?php if ($successMessage): ?>
-            <div id="successToast" class="success-toast">
+            <div id="successToast" class="success-toast" role="status">
                 <i class="fas fa-check-circle"></i>
-                <span>Settings saved successfully!</span>
+                <span>Settings saved.</span>
             </div>
-            
+
             <script>
                 setTimeout(() => {
                     const toast = document.getElementById('successToast');
@@ -71,77 +68,100 @@
                 }, 3000);
             </script>
         <?php endif; ?>
-        <div class="page-header">
-            <div class="icon">
-                <i class="fas fa-shield-alt"></i>
-            </div>
-            <h1>Settings</h1>
-            <p>Set timer for fail-safe and system operations</p>
-        </div>
 
-        <div class="nav-links">
-            <a href="dashboard.php">
-                <i class="fas fa-arrow-left"></i> Back to Dashboard
-            </a>
-            <button class="resetBtn" id="resetBtn"><i class="fas fa-redo"></i> Reset Active Tank</button>
+        <div class="page-head">
+            <div>
+                <h1>Failsafe &amp; timers</h1>
+                <p>Safety timers for watering, resting and mixing. Change a value, then press Save on that card.</p>
+            </div>
         </div>
 
         <div class="failsafe-grid">
-            <div class="failsafe-card">
+            <section class="failsafe-card card card-pad">
                 <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-clock"></i>
+                    <div class="card-icon tone-water">
+                        <i class="fas fa-faucet-drip"></i>
                     </div>
                     <div class="card-title">
-                        <h3>Flow Time-out</h3>
+                        <h3>Watering time-out</h3>
+                        <p>Stops the pump if watering runs longer than this.</p>
                     </div>
                 </div>
                 <div class="card-content">
                     <form action="" method="POST" class="failsafe-form">
-                        <label for="wateringTime">Set failsafe watering time <br>(in minutes):</label>
-                        <input type="number" id="wateringTime" name="wateringTime" min="1" value="<?php echo htmlspecialchars($settings['wateringTime']) / 60000; ?>" step="any" required>
+                        <label for="wateringTime">Maximum watering time</label>
+                        <div class="unit-input">
+                            <input type="number" id="wateringTime" name="wateringTime" min="1" value="<?php echo htmlspecialchars($settings['wateringTime']) / 60000; ?>" step="any" required>
+                            <span class="unit">minutes</span>
+                        </div>
                         <button type="submit" class="btn btn-primary" id="wateringTimeBtn" disabled>Save</button>
                     </form>
                 </div>
-            </div>
+            </section>
 
-            <div class="failsafe-card">
+            <section class="failsafe-card card card-pad">
                 <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-clock"></i>
+                    <div class="card-icon tone-leaf">
+                        <i class="fas fa-hourglass-half"></i>
                     </div>
                     <div class="card-title">
-                        <h3>Backoff Time</h3>
+                        <h3>Rest after watering</h3>
+                        <p>How long the system waits before it can water again.</p>
                     </div>
                 </div>
                 <div class="card-content">
                     <form action="" method="POST" class="failsafe-form">
-                        <label for="backOffTime">Set back-off time after watering <br>(in minutes):</label>
-                        <input type="number" id="backOffTime" name="backOffTime" min="1" value="<?php echo htmlspecialchars($settings['backOffTime']) / 60000; ?>" step="any" required>
+                        <label for="backOffTime">Back-off time</label>
+                        <div class="unit-input">
+                            <input type="number" id="backOffTime" name="backOffTime" min="1" value="<?php echo htmlspecialchars($settings['backOffTime']) / 60000; ?>" step="any" required>
+                            <span class="unit">minutes</span>
+                        </div>
                         <button type="submit" class="btn btn-primary" id="backOffTimeBtn" disabled>Save</button>
                     </form>
                 </div>
-            </div>
+            </section>
 
-            <div class="failsafe-card">
+            <section class="failsafe-card card card-pad">
                 <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-clock"></i>
+                    <div class="card-icon tone-soil">
+                        <i class="fas fa-blender"></i>
                     </div>
                     <div class="card-title">
-                        <h3>Mixer Duration</h3>
+                        <h3>Mixer duration</h3>
+                        <p>How long the mixer stirs the fertilizer solution.</p>
                     </div>
                 </div>
                 <div class="card-content">
                     <form action="" method="POST" class="failsafe-form">
-                        <label for="mixingTime">Set mixer/mixing time duration (in seconds):</label>
-                        <input type="number" id="mixingTime" name="mixingTime" min="5" value="<?php echo htmlspecialchars($settings['mixingTime']) / 1000; ?>" step="any" required>
+                        <label for="mixingTime">Mixing time</label>
+                        <div class="unit-input">
+                            <input type="number" id="mixingTime" name="mixingTime" min="5" value="<?php echo htmlspecialchars($settings['mixingTime']) / 1000; ?>" step="any" required>
+                            <span class="unit">seconds</span>
+                        </div>
                         <button type="submit" class="btn btn-primary" id="mixingTimeBtn" disabled>Save</button>
                     </form>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
+
+        <section class="card card-pad danger-zone">
+            <div>
+                <h2>Reset the active tank</h2>
+                <p>Use this if the tank system is stuck on one tank and won't move to the next step.</p>
+            </div>
+            <button class="resetBtn btn-danger" id="resetBtn"><i class="fas fa-redo"></i> Reset active tank</button>
+        </section>
+<script>
+    SF.confirmRules.push(
+        { sel: '.failsafe-form', event: 'submit', ok: 'Save change',
+          title: 'Change this safety timer?',
+          body: function (f) { var i = f.querySelector('input[type="number"]'); var l = f.querySelector('label'); return (l ? l.textContent.trim() : 'This timer') + ' will be set to ' + (i ? i.value : '') + '. The tank controller uses the new value from its next cycle.'; } },
+        { sel: '#resetBtn', danger: true, ok: 'Reset active tank',
+          title: 'Reset the active tank?',
+          body: 'The system will stop the current step and release the tank it is stuck on. Only do this if the tanks have stopped moving to the next step.' }
+    );
+</script>
+<?php include '../includes/layout/shell_end.php'; ?>
     <script src="../assets/js/failsafe.js"></script>
 </body>
 </html>

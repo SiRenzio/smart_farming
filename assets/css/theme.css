@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Smart Farming — design tokens
+   Every colour, space, radius, shadow and font size in the app comes from here.
+   Brand: forest #005840 (primary), lime #D1F843 (accent fill only), mist #ECF0EF (canvas).
+   ========================================================================== */
+
+/* ---------- Self-hosted font: Poppins (OFL, latin subset) ----------
+   300 light · 400 regular · 500 medium · 600 semibold · 700 bold · 800 extra bold, italics 300–600 */
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-300.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-400.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-500.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-600.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-700.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-800.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: italic;
+    font-weight: 300;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-300-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-400-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-500-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Poppins";
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/poppins-latin-600-italic.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    /* ---------- Forest (primary) ---------- */
+    --forest-50:  #EAF4F0;
+    --forest-100: #D2E8DF;
+    --forest-200: #A6D1C0;
+    --forest-300: #74B59C;
+    --forest-400: #45957A;
+    --forest-500: #217A5F;
+    --forest-600: #0F6C51;
+    --forest-700: #066349;
+    --forest-800: #025E44;
+    --forest-900: #005840;
+    --forest-950: #003828;
+
+    /* ---------- Lime (accent: fills only, never text on light) ---------- */
+    --lime-100: #F3FDCC;
+    --lime-300: #E2FB86;
+    --lime-400: #D1F843;
+    --lime-500: #B8DF22;
+
+    /* ---------- Mist / neutral grey-green ---------- */
+    --mist-50:  #F6F8F7;
+    --mist-100: #ECF0EF;
+    --mist-200: #DFE5E3;
+    --mist-300: #C9D3CF;
+    --mist-400: #A3B0AB;
+    --mist-500: #67766F;
+    --mist-600: #56655F;
+    --mist-700: #3C4A45;
+    --mist-800: #26342F;
+    --ink:      #0F2A22;
+    --white:    #FFFFFF;
+
+    /* ---------- Semantic ---------- */
+    --success:        #2E7A4B;
+    --success-bg:     #E5F2EA;
+    --success-fg:     #1E5C36;
+    --success-border: #B8D9C4;
+
+    --warning:        #9A5C00;
+    --warning-bg:     #FCF0DA;
+    --warning-fg:     #7A4800;
+    --warning-border: #EDCF98;
+
+    --danger:         #B3372D;
+    --danger-strong:  #8E2A22;
+    --danger-bg:      #FAE7E5;
+    --danger-fg:      #8E2A22;
+    --danger-border:  #EBBDB8;
+
+    --info:           #3E5F86;
+    --info-bg:        #E7EDF5;
+    --info-fg:        #2F4B6D;
+    --info-border:    #BCCBDE;
+
+    /* ---------- Roles ---------- */
+    --bg:          var(--mist-100);
+    --surface:     var(--white);
+    --surface-2:   var(--mist-50);
+    --text:        var(--ink);
+    --text-2:      var(--mist-700);
+    --muted:       var(--mist-600);
+    --line:        var(--mist-200);
+    --line-strong: var(--mist-300);
+    --primary:     var(--forest-900);
+    --primary-hover: var(--forest-950);
+    --primary-tint:  var(--forest-50);
+    --on-primary:  var(--white);
+    --accent:      var(--lime-400);
+    --on-accent:   var(--forest-900);
+    --scrim:       rgba(15, 42, 34, 0.48);
+    --focus-ring:  0 0 0 2px var(--white), 0 0 0 4px var(--forest-900), 0 0 0 6px var(--lime-400);
+
+    /* Sidebar (dark surface) */
+    --side-bg:       var(--forest-900);
+    --side-hover:    rgba(255, 255, 255, 0.07);
+    --side-active:   rgba(255, 255, 255, 0.12);
+    --side-text:     #D5E6DF;
+    --side-muted:    #B0CCC0;
+    --side-line:     rgba(255, 255, 255, 0.12);
+
+    /* ---------- Data / charts ---------- */
+    --series-1: var(--forest-900);
+    --series-2: var(--forest-400);
+    --series-3: #5B7290;
+    --series-4: #C98A1C;
+    --series-current: var(--lime-400);
+    --band-fill: rgba(209, 248, 67, 0.22);
+    --band-line: var(--lime-500);
+    --grid-line: var(--mist-200);
+    --water:     #2F6FA6;
+    --water-deep:#245A8A;
+    --soil:      #8A5A2B;
+    --soil-bg:   #F4ECE2;
+
+    /* ---------- Space (4px base) ---------- */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 24px;
+    --s-6: 32px;
+    --s-7: 48px;
+    --s-8: 64px;
+
+    /* ---------- Radius ---------- */
+    --r-sm: 8px;    /* controls */
+    --r:    12px;   /* cards */
+    --r-pill: 999px;/* badges only */
+
+    /* ---------- Shadow ---------- */
+    --shadow-1:   0 1px 2px rgba(15, 42, 34, 0.05), 0 2px 6px -2px rgba(15, 42, 34, 0.06);
+    --shadow-pop: 0 2px 4px rgba(15, 42, 34, 0.06), 0 12px 28px -6px rgba(15, 42, 34, 0.20);
+
+    /* ---------- Type ---------- */
+    --font-sans: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --font-serif: var(--font-sans); /* one family system-wide */
+    --fw-light: 300;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --fw-bold: 700;
+    --fw-black: 800;
+    --fs-12: 0.75rem;
+    --fs-14: 0.875rem;
+    --fs-16: 1rem;
+    --fs-20: 1.25rem;
+    --fs-28: 1.75rem;
+    --fs-40: 2.5rem;
+    --fs-body: 0.875rem;    /* 14px: Poppins runs wide */
+    --lh: 1.5;
+
+    /* ---------- Motion ---------- */
+    --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --t-fast: 150ms;
+    --t: 200ms;
+
+    /* ---------- Layout ---------- */
+    --sidebar-w: 248px;
+    --rail-w: 72px;
+    --topbar-h: 64px;
+    --tabbar-h: 64px;
+    --content-max: 1440px;
+    --control-h: 40px;
+
+    /* ---------- Layers ---------- */
+    --z-sticky: 30;
+    --z-scrim: 35;
+    --z-sidebar: 40;
+    --z-dropdown: 60;
+    --z-modal: 1000;
+    --z-toast: 2000;
+
+    /* ---------- Legacy aliases (page CSS from the first pass) ---------- */
+    --ink-2: var(--text-2);
+    --primary-700: var(--forest-950);
+    --primary-50: var(--forest-50);
+    --ok: var(--success);
+    --ok-50: var(--success-bg);
+    --warn: var(--warning);
+    --warn-50: var(--warning-bg);
+    --danger-50: var(--danger-bg);
+    --water-50: var(--info-bg);
+    --soil-50: var(--soil-bg);
+    --shadow-2: var(--shadow-pop);
+    --font: var(--font-sans);
+    --fs-xs: var(--fs-12);
+    --fs-sm: var(--fs-14);
+    --fs: var(--fs-16);
+    --fs-md: 1.125rem;
+    --fs-lg: var(--fs-20);
+    --fs-xl: var(--fs-28);
+}
